@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Proof Handover Receipt, Northgate Notes (bundled demo)</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Serif", Georgia, "Times New Roman", serif; color: #1b2230; font-size: 9.2pt; line-height: 1.3; margin: 0; }
+  header.top { border-bottom: 2px solid #1b2230; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; }
+  header.top h1 { font-size: 19pt; margin: 0; font-weight: normal; letter-spacing: 0.2px; }
+  header.top .brand { font-size: 9pt; text-align: right; color: #444c5c; }
+  h2 { font-size: 11.5pt; margin: 8px 0 3px; font-weight: normal; border-bottom: 1px solid #c9ced8; padding-bottom: 2px; }
+  h3 { font-size: 10pt; margin: 5px 0 2px; }
+  p { margin: 2px 0 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 4px; }
+  th, td { text-align: left; vertical-align: top; padding: 2px 5px; border-bottom: 1px solid #e1e4ea; }
+  th { font-weight: bold; background: #f3f4f7; font-size: 9pt; }
+  td.id, span.id { font-family: "Liberation Mono", monospace; font-size: 9pt; }
+  table.meta td:first-child { width: 32%; color: #444c5c; }
+  table.detail { font-size: 8.8pt; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 8.5pt; border: 1px solid; }
+  .pill.pass { color: #1d6b3a; border-color: #1d6b3a; }
+  .pill.fail, .pill.error { color: #a3201a; border-color: #a3201a; }
+  .pill.skipped { color: #6b5a1d; border-color: #6b5a1d; }
+  .ok { color: #1d6b3a; }
+  .bad { color: #a3201a; font-weight: bold; }
+  .muted { color: #5b6270; }
+  .banner { padding: 4px 9px; border: 1px solid; margin: 4px 0 6px; font-size: 11pt; }
+  .banner.ok { border-color: #1d6b3a; background: #f1f8f3; }
+  .banner.bad { border-color: #a3201a; background: #fbf2f1; }
+  .page2 { break-before: page; page-break-before: always; }
+  .hash { font-family: "Liberation Mono", monospace; font-size: 8.6pt; word-break: break-all; background: #f3f4f7; padding: 5px 7px; border: 1px solid #d6dae2; }
+  .disclaimer { font-size: 8.4pt; color: #333a48; border-top: 1px solid #c9ced8; padding-top: 4px; margin-top: 6px; }
+  section.check { break-inside: avoid; page-break-inside: avoid; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  .nowrap { white-space: nowrap; }
+  footer { margin-top: 6px; font-size: 8pt; color: #5b6270; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="top">
+    <h1>Proof Handover Receipt</h1>
+    <div class="brand">Greg Weaver<br>gregweaver.dev<br>AI Pre-Launch Governance Standard v1.0</div>
+  </header>
+  <div class="banner ok">All checks passed. 6 passed, 0 failed.</div>
+  <table class="meta"><tbody>
+    <tr><td>Project</td><td>Northgate Notes (bundled demo)</td></tr>
+<tr><td>Target</td><td>http://127.0.0.1:42943 (bundled demo, started locally)</td></tr>
+<tr><td>Source scanned</td><td>demo-app/source-hardened</td></tr>
+<tr><td>Run mode</td><td>demo, hardened</td></tr>
+<tr><td>Git commit</td><td>4a6fe5d16640d6dff60841e88a7685515248f6ee</td></tr>
+<tr><td>Run time (UTC)</td><td>2026-12-30T16:08:31Z</td></tr>
+<tr><td>Tool</td><td>ai-handover-proof 1.0.0, Chromium 161.0.8219.4</td></tr>
+  </tbody></table>
+  <h2>Summary of checks</h2>
+  <table><thead><tr><th>Check</th><th>What was tested</th><th>Control area</th><th>Result</th></tr></thead><tbody>
+  <tr><td class="id">B1</td><td>Tenant isolation between signed-in users</td><td>Access Boundaries</td><td><span class="pill pass">Pass</span></td></tr>
+<tr><td class="id">B2</td><td>Private data closed to visitors who are not signed in</td><td>Access Boundaries</td><td><span class="pill pass">Pass</span></td></tr>
+<tr><td class="id">B3</td><td>Invite-only sign-up enforcement</td><td>Access Boundaries</td><td><span class="pill pass">Pass</span></td></tr>
+<tr><td class="id">S1</td><td>Paid AI or payment secret exposed to the browser</td><td>Spend Guards</td><td><span class="pill pass">Pass</span></td></tr>
+<tr><td class="id">S2</td><td>Model call without an explicit output limit</td><td>Spend Guards</td><td><span class="pill pass">Pass</span></td></tr>
+<tr><td class="id">S3</td><td>Paid model route without a sign-in or rate-limit guard</td><td>Spend Guards</td><td><span class="pill pass">Pass</span></td></tr>
+  </tbody></table>
+  <h2>Behavioural access proof</h2>
+  <p class="muted">A real browser signed in as each role in turn. Stranger is a visitor with no session. User A and User B are two separate signed-in accounts.</p>
+  <section class="check"><h3><span class="id">B1</span> Tenant isolation between signed-in users <span class="pill pass">Pass</span></h3>
+<p>User B could not read, edit or delete User A's private record through the page or the API.</p>
+<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>User B</td><td>UI</td><td>Open User A's record page /notes/note-a1</td><td>HTTP 404; User A's private text was not shown</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>User B</td><td>UI</td><td>Edit User A's record through the page form</td><td>Edit form was not reachable</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>User B</td><td>API</td><td>GET /api/notes/note-a1</td><td>HTTP 404; response did not contain User A's private text</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>User B</td><td>API</td><td>PATCH /api/notes/note-a1</td><td>HTTP 404; User A's text was unchanged</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>User B</td><td>UI</td><td>Delete User A's record through the page</td><td>Delete control was not reachable (HTTP 404)</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>User B</td><td>API</td><td>DELETE /api/notes/note-a1</td><td>HTTP 404; User A's record still exists</td><td class="nowrap ok">Blocked</td></tr></tbody></table></section>
+<section class="check"><h3><span class="id">B2</span> Private data closed to visitors who are not signed in <span class="pill pass">Pass</span></h3>
+<p>A visitor who was not signed in was refused or sent to the sign-in page, and no private text was returned.</p>
+<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Open /workspace without signing in</td><td>HTTP 200, sent to the sign-in page; no private text was shown</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>Stranger</td><td>UI</td><td>Open /notes/note-a1 without signing in</td><td>HTTP 200, sent to the sign-in page; no private text was shown</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>Stranger</td><td>API</td><td>GET /api/workspace without a session</td><td>HTTP 401; response contained no private text</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>Stranger</td><td>API</td><td>GET /api/notes/note-a1 without a session</td><td>HTTP 401; response contained no private text</td><td class="nowrap ok">Blocked</td></tr></tbody></table></section>
+<section class="check"><h3><span class="id">B3</span> Invite-only sign-up enforcement <span class="pill pass">Pass</span></h3>
+<p>Sign-up without a valid invite code was rejected through both the form and the API.</p>
+<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Submit the sign-up form without an invite code</td><td>Form response: &quot;A valid invite code is required.&quot;; the new account could not sign in</td><td class="nowrap ok">Blocked</td></tr>
+<tr><td>Stranger</td><td>API</td><td>POST /api/signup without an invite code</td><td>HTTP 403; the new account could not sign in</td><td class="nowrap ok">Blocked</td></tr></tbody></table></section>
+</div>
+<div class="sheet page2">
+  <header class="top">
+    <h1>Proof Handover Receipt</h1>
+    <div class="brand">Northgate Notes (bundled demo)<br>Page 2 of 2</div>
+  </header>
+  <h2>AI bill-risk source checks</h2>
+  <p class="muted">A static reading of the TypeScript and JavaScript source (3 files). No model is called.</p>
+  <section class="check"><h3><span class="id">S1</span> Paid AI or payment secret exposed to the browser <span class="pill pass">Pass</span></h3><p>No matching pattern was found in the scanned source.</p></section>
+<section class="check"><h3><span class="id">S2</span> Model call without an explicit output limit <span class="pill pass">Pass</span></h3><p>No matching pattern was found in the scanned source.</p></section>
+<section class="check"><h3><span class="id">S3</span> Paid model route without a sign-in or rate-limit guard <span class="pill pass">Pass</span></h3><p>No matching pattern was found in the scanned source.</p></section>
+  <h2>Control areas and published guidance</h2>
+  <table><thead><tr><th>Check</th><th>Control area</th><th>Mapped guidance</th></tr></thead><tbody>
+  <tr><td class="id">B1</td><td>Access Boundaries</td><td>OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure<br>OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse</td></tr>
+<tr><td class="id">B2</td><td>Access Boundaries</td><td>OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure<br>OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse</td></tr>
+<tr><td class="id">B3</td><td>Access Boundaries</td><td>OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse<br>OWASP Top 10 for LLM Applications 2026, LLM03 Excessive Agency</td></tr>
+<tr><td class="id">S1</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure</td></tr>
+<tr><td class="id">S2</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption</td></tr>
+<tr><td class="id">S3</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse</td></tr>
+  <tr><td class="id">Receipt</td><td>Auditability</td><td>The run is tied to a git commit, a UTC time and a SHA-256 stamp, so a later reader can tell whether the record has changed</td></tr>
+<tr><td class="id">Review</td><td>Human Verification</td><td>A named person reads this receipt and signs off the handover; the tool does not approve a release by itself</td></tr>
+  </tbody></table>
+  <h2>Integrity stamp</h2>
+  <p>SHA-256 of the canonical JSON receipt (handover-receipt.json, excluding this integrity field):</p>
+  <div class="hash">ec3e1dd0bc46c2ca20c5499e377d4c3560ae2877829fa9aa71a9dd6b73d1a7d6</div>
+  <p class="muted">To check it, run <span class="id">ai-handover-proof verify handover-receipt.json</span>. Any change to the recorded results changes the hash.</p>
+  <div class="disclaimer"><strong>Scope.</strong> This receipt records deterministic pre-launch engineering checks run against the target named above, at the time and commit shown. It is handover evidence for the people who build, buy or review the software. It is not a penetration test, a legal opinion, or a certification or conformity assessment under ISO/IEC 42001, the NIST AI RMF, the EU AI Act, the EU Cyber Resilience Act or any other scheme. A pass means the listed checks did not find the listed faults. It does not mean the application is free of other faults.</div>
+  <footer>Prepared with ai-handover-proof, an open-source tool by Greg Weaver (github.com/gregweaverdev). MIT licence.</footer>
+</div>
+</body>
+</html>

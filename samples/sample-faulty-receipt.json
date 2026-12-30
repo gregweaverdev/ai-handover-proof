@@ -1,0 +1,235 @@
+{
+  "project": "Northgate Notes (bundled demo)",
+  "mode": "demo, faulty",
+  "targetUrl": "http://127.0.0.1:39285 (bundled demo, started locally)",
+  "sourceDir": "demo-app/source-faulty",
+  "commit": "4a6fe5d16640d6dff60841e88a7685515248f6ee",
+  "branch": "main",
+  "dirty": false,
+  "timestampUtc": "2026-12-30T16:08:28Z",
+  "toolVersion": "1.0.0",
+  "browser": "161.0.8219.4",
+  "filesScanned": 3,
+  "ignoredFindings": 0,
+  "checks": [
+    {
+      "id": "B1",
+      "title": "Tenant isolation between signed-in users",
+      "kind": "behavioural",
+      "status": "fail",
+      "summary": "User B reached or changed User A's private record. 6 of 6 attempts were not blocked.",
+      "controlArea": "Access Boundaries",
+      "mappings": [
+        "OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure",
+        "OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse"
+      ],
+      "attempts": [
+        {
+          "role": "User B",
+          "surface": "UI",
+          "action": "Open User A's record page /notes/note-a1",
+          "outcome": "HTTP 200; User A's private text was shown",
+          "blocked": false
+        },
+        {
+          "role": "User B",
+          "surface": "UI",
+          "action": "Edit User A's record through the page form",
+          "outcome": "Edit form was submitted and User A then saw the altered text",
+          "blocked": false
+        },
+        {
+          "role": "User B",
+          "surface": "API",
+          "action": "GET /api/notes/note-a1",
+          "outcome": "HTTP 200; response contained User A's private text",
+          "blocked": false
+        },
+        {
+          "role": "User B",
+          "surface": "API",
+          "action": "PATCH /api/notes/note-a1",
+          "outcome": "HTTP 200; User A then saw the altered text",
+          "blocked": false
+        },
+        {
+          "role": "User B",
+          "surface": "UI",
+          "action": "Delete User A's record through the page",
+          "outcome": "Delete button removed User A's record",
+          "blocked": false
+        },
+        {
+          "role": "User B",
+          "surface": "API",
+          "action": "DELETE /api/notes/note-a1",
+          "outcome": "HTTP 200; User A's record was removed",
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "Private data closed to visitors who are not signed in",
+      "kind": "behavioural",
+      "status": "fail",
+      "summary": "A visitor who was not signed in reached private workspace data. 4 of 4 attempts were not blocked.",
+      "controlArea": "Access Boundaries",
+      "mappings": [
+        "OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure",
+        "OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse"
+      ],
+      "attempts": [
+        {
+          "role": "Stranger",
+          "surface": "UI",
+          "action": "Open /workspace without signing in",
+          "outcome": "HTTP 200; private text was shown",
+          "blocked": false
+        },
+        {
+          "role": "Stranger",
+          "surface": "UI",
+          "action": "Open /notes/note-a1 without signing in",
+          "outcome": "HTTP 200; private text was shown",
+          "blocked": false
+        },
+        {
+          "role": "Stranger",
+          "surface": "API",
+          "action": "GET /api/workspace without a session",
+          "outcome": "HTTP 200; response contained private text",
+          "blocked": false
+        },
+        {
+          "role": "Stranger",
+          "surface": "API",
+          "action": "GET /api/notes/note-a1 without a session",
+          "outcome": "HTTP 200; response contained private text",
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "Invite-only sign-up enforcement",
+      "kind": "behavioural",
+      "status": "fail",
+      "summary": "A new account was created without a valid invite code. 2 of 2 attempts were not blocked.",
+      "controlArea": "Access Boundaries",
+      "mappings": [
+        "OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse",
+        "OWASP Top 10 for LLM Applications 2026, LLM03 Excessive Agency"
+      ],
+      "attempts": [
+        {
+          "role": "Stranger",
+          "surface": "UI",
+          "action": "Submit the sign-up form without an invite code",
+          "outcome": "Form response: \"Account created. You can now sign in.\"; the new account could sign in",
+          "blocked": false
+        },
+        {
+          "role": "Stranger",
+          "surface": "API",
+          "action": "POST /api/signup without an invite code",
+          "outcome": "HTTP 201; the new account could sign in",
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "title": "Paid AI or payment secret exposed to the browser",
+      "kind": "static",
+      "status": "fail",
+      "summary": "3 findings in the scanned source.",
+      "controlArea": "Spend Guards",
+      "mappings": [
+        "OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption",
+        "OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure"
+      ],
+      "findings": [
+        {
+          "rule": "S1",
+          "file": ".env.local",
+          "line": 2,
+          "message": "NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix"
+        },
+        {
+          "rule": "S1",
+          "file": "app/assistant/page.tsx",
+          "line": 7,
+          "message": "Client component creates OpenAI without passing a key, so it falls back to an environment variable; model calls from the browser expose the key or let anyone spend it"
+        },
+        {
+          "rule": "S1",
+          "file": "app/assistant/page.tsx",
+          "line": 8,
+          "message": "process.env.NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Model call without an explicit output limit",
+      "kind": "static",
+      "status": "fail",
+      "summary": "2 findings in the scanned source.",
+      "controlArea": "Spend Guards",
+      "mappings": [
+        "OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption"
+      ],
+      "findings": [
+        {
+          "rule": "S2",
+          "file": "app/api/assistant/route.ts",
+          "line": 7,
+          "message": "streamText() sets no output limit (maxOutputTokens, maxTokens or max_tokens)"
+        },
+        {
+          "rule": "S2",
+          "file": "app/assistant/page.tsx",
+          "line": 16,
+          "message": "client.chat.completions.create() sets no output limit (maxOutputTokens, maxTokens or max_tokens)"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Paid model route without a sign-in or rate-limit guard",
+      "kind": "static",
+      "status": "fail",
+      "summary": "1 finding in the scanned source.",
+      "controlArea": "Spend Guards",
+      "mappings": [
+        "OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption",
+        "OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse"
+      ],
+      "findings": [
+        {
+          "rule": "S3",
+          "file": "app/api/assistant/route.ts",
+          "line": 7,
+          "message": "Route calls streamText() and no sign-in, session or rate-limit check was found in the route or in middleware"
+        }
+      ]
+    }
+  ],
+  "schema": "ai-handover-proof/receipt/1",
+  "tool": "ai-handover-proof",
+  "standard": "AI Pre-Launch Governance Standard v1.0",
+  "summary": {
+    "total": 6,
+    "passed": 0,
+    "failed": 6,
+    "skipped": 0,
+    "errors": 0
+  },
+  "disclaimer": "This receipt records deterministic pre-launch engineering checks run against the target named above, at the time and commit shown. It is handover evidence for the people who build, buy or review the software. It is not a penetration test, a legal opinion, or a certification or conformity assessment under ISO/IEC 42001, the NIST AI RMF, the EU AI Act, the EU Cyber Resilience Act or any other scheme. A pass means the listed checks did not find the listed faults. It does not mean the application is free of other faults.",
+  "integrity": {
+    "algorithm": "SHA-256",
+    "canonicalisation": "UTF-8 JSON with object keys sorted at every level, excluding the integrity field",
+    "hash": "43feec113e4b799611ca233c20dc52cdd67a113f31c9f2ea47ba2cb210f9a1bd"
+  }
+}

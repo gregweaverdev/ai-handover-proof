@@ -44,7 +44,7 @@ export const STATIC_RULES: StaticRuleInfo[] = [
 const SOURCE_EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "dist", "out", "coverage", "build", ".turbo", ".vercel"]);
 
-const AI_PROVIDERS = "OPENAI|ANTHROPIC|CLAUDE|XAI|GROK|GEMINI|GOOGLE_GENAI|GOOGLE_GENERATIVE|MISTRAL|COHERE|GROQ|OPENROUTER|REPLICATE|TOGETHER|PERPLEXITY|DEEPSEEK";
+const AI_PROVIDERS = "OPENAI|ANTHROPIC|CLAUDE|XAI|GEMINI|GOOGLE_GENAI|GOOGLE_GENERATIVE|MISTRAL|COHERE|GROQ|OPENROUTER|REPLICATE|TOGETHER|PERPLEXITY|DEEPSEEK";
 const PUBLIC_AI_KEY = new RegExp(`^NEXT_PUBLIC_(?:[A-Z0-9_]*_)?(?:${AI_PROVIDERS})(?:_[A-Z0-9_]*)?$`);
 const PUBLIC_STRIPE_SECRET = /^NEXT_PUBLIC_STRIPE_(?:SECRET|SK|RESTRICTED)[A-Z0-9_]*$/;
 const SECRET_LITERAL = /^(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|xai-[A-Za-z0-9]{8,})$/;
