@@ -1,12 +1,12 @@
 {
   "project": "Northgate Notes (bundled demo)",
   "mode": "demo, faulty",
-  "targetUrl": "http://127.0.0.1:39285 (bundled demo, started locally)",
+  "targetUrl": "http://127.0.0.1:35859 (bundled demo, started locally)",
   "sourceDir": "demo-app/source-faulty",
-  "commit": "4a6fe5d16640d6dff60841e88a7685515248f6ee",
+  "commit": "42a8e5f0fb47c9d31417eecd04fa66e003ea8df5",
   "branch": "main",
-  "dirty": false,
-  "timestampUtc": "2026-12-30T16:08:28Z",
+  "dirty": true,
+  "timestampUtc": "2026-12-30T16:09:14Z",
   "toolVersion": "1.0.0",
   "browser": "161.0.8219.4",
   "filesScanned": 3,
@@ -230,6 +230,6 @@
   "integrity": {
     "algorithm": "SHA-256",
     "canonicalisation": "UTF-8 JSON with object keys sorted at every level, excluding the integrity field",
-    "hash": "43feec113e4b799611ca233c20dc52cdd67a113f31c9f2ea47ba2cb210f9a1bd"
+    "hash": "8d8f13d969b5781de33cae506a65b15dae7d6dc2046f7c6475e0704e58d9f2e0"
   }
 }
