@@ -377,13 +377,17 @@ export async function runBehavioural(base: string, cfg: HandoverConfig, recordId
   const browser = await chromium.launch({ headless: true });
   try {
     const results: CheckResult[] = [];
-    await resetDemo(base, cfg);
-    results.push(await checkTenantIsolation(browser, base, cfg, recordId));
+    // Read-only checks run first. The tenant isolation check tries to delete the
+    // record, so it runs last and cannot disturb the others on a target that
+    // cannot be reset between checks.
     await resetDemo(base, cfg);
     results.push(await checkUnauthenticated(browser, base, cfg, recordId));
     await resetDemo(base, cfg);
     results.push(await checkInviteOnly(browser, base, cfg));
     await resetDemo(base, cfg);
+    results.push(await checkTenantIsolation(browser, base, cfg, recordId));
+    await resetDemo(base, cfg);
+    results.sort((x, y) => x.id.localeCompare(y.id));
     return { results, browser: browser.version() };
   } finally {
     await browser.close();
