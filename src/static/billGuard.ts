@@ -36,7 +36,7 @@ export const STATIC_RULES: StaticRuleInfo[] = [
     controlArea: "Spend Guards",
     mappings: [
       "OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption",
-      "OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse",
+      "OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse and Exploitation",
     ],
   },
 ];
@@ -45,9 +45,10 @@ const SOURCE_EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "dist", "out", "coverage", "build", ".turbo", ".vercel"]);
 
 const AI_PROVIDERS = "OPENAI|ANTHROPIC|CLAUDE|XAI|GEMINI|GOOGLE_GENAI|GOOGLE_GENERATIVE|MISTRAL|COHERE|GROQ|OPENROUTER|REPLICATE|TOGETHER|PERPLEXITY|DEEPSEEK";
-const PUBLIC_AI_KEY = new RegExp(`^NEXT_PUBLIC_(?:[A-Z0-9_]*_)?(?:${AI_PROVIDERS})(?:_[A-Z0-9_]*)?$`);
+const CREDENTIAL_WORD = "(?:KEY|SECRET|TOKEN|PRIVATE)";
+const PUBLIC_AI_KEY = new RegExp(`^NEXT_PUBLIC_(?:[A-Z0-9]+_)*?(?:${AI_PROVIDERS})(?:_[A-Z0-9]+)*_${CREDENTIAL_WORD}(?:_[A-Z0-9]+)*$`);
 const PUBLIC_STRIPE_SECRET = /^NEXT_PUBLIC_STRIPE_(?:SECRET|SK|RESTRICTED)[A-Z0-9_]*$/;
-const SECRET_LITERAL = /^(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|xai-[A-Za-z0-9]{8,})$/;
+const SECRET_LITERAL = /^(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{8,}|sk_(?:live|test)_[A-Za-z0-9]{16,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|xai-[A-Za-z0-9]{8,})$/;
 
 const MODEL_CALLS = new Set(["generateText", "streamText", "generateObject", "streamObject"]);
 const MODEL_METHODS = new Set([
@@ -123,7 +124,7 @@ function listFiles(root: string): string[] {
       }
     }
   };
-  if (fs.existsSync(root)) walk(root);
+  walk(root);
   return out.sort();
 }
 
@@ -216,6 +217,18 @@ interface FileScan {
   guardSeen: boolean;
 }
 
+function isSdkApiKeyLiteral(node: ts.Node): boolean {
+  const parent = node.parent;
+  if (!parent || !ts.isPropertyAssignment(parent) || parent.initializer !== node) return false;
+  if (propName(parent) !== "apiKey") return false;
+  const obj = parent.parent;
+  if (!obj || !ts.isObjectLiteralExpression(obj)) return false;
+  const created = obj.parent;
+  if (!created || !ts.isNewExpression(created)) return false;
+  const ctor = calleeName(created.expression);
+  return /(?:^|\.)(?:OpenAI|Anthropic|XAI|GoogleGenAI|GoogleGenerativeAI|Mistral|CohereClient|Groq)$/.test(ctor);
+}
+
 function scanSource(rel: string, text: string): FileScan {
   const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, scriptKind(rel));
   const findings: Finding[] = [];
@@ -250,36 +263,44 @@ function scanSource(rel: string, text: string): FileScan {
       add("S1", node, `"${node.text}" names a secret that Next.js would expose to the browser`);
     }
 
+    if (
+      client &&
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      SECRET_LITERAL.test(node.text) &&
+      !isSdkApiKeyLiteral(node)
+    ) {
+      add("S1", node, "A secret key is written into a client component, so the browser bundle carries it");
+    }
+
     if (client && ts.isNewExpression(node)) {
       const ctor = calleeName(node.expression);
       const sdk = /(?:^|\.)(?:OpenAI|Anthropic|XAI|GoogleGenAI|GoogleGenerativeAI|Mistral|CohereClient|Groq)$/.test(ctor);
       if (sdk) {
         const arg = node.arguments?.[0];
         let detail = "without passing a key, so it falls back to an environment variable";
-        let flagged = false;
         if (arg && ts.isObjectLiteralExpression(arg)) {
           for (const p of arg.properties) {
             if (propName(p) === "apiKey" && ts.isPropertyAssignment(p)) {
               const init = p.initializer;
-              if (ts.isStringLiteral(init) && SECRET_LITERAL.test(init.text)) {
+              if (
+                (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) &&
+                SECRET_LITERAL.test(init.text)
+              ) {
                 detail = "with a secret key written into the source";
-                flagged = true;
               } else {
                 const env = envNameFromAccess(init);
-                if (env && !env.startsWith("NEXT_PUBLIC_")) {
+                if (env?.startsWith("NEXT_PUBLIC_")) {
+                  detail = `using ${env}, which Next.js exposes to the browser`;
+                } else if (env) {
                   detail = `using the server variable ${env}`;
+                } else {
+                  detail = "with a key supplied in the browser";
                 }
-                flagged = true;
               }
             }
           }
-          if (!flagged && arg.properties.some((p) => propName(p) === "apiKey")) flagged = true;
-        } else if (!arg) {
-          flagged = true;
         }
-        if (flagged || true) {
-          add("S1", node, `Client component creates ${ctor} ${detail}; model calls from the browser expose the key or let anyone spend it`);
-        }
+        add("S1", node, `Client component creates ${ctor} ${detail}; model calls from the browser expose the key or let anyone spend it`);
       }
     }
 
@@ -289,8 +310,23 @@ function scanSource(rel: string, text: string): FileScan {
       const name = calleeName(node.expression);
       if (arg && ts.isObjectLiteralExpression(arg) && !hasSpread(arg)) {
         const names = new Set(arg.properties.map(propName).filter((x): x is string => Boolean(x)));
+        let nestedSpread = false;
+        for (const prop of arg.properties) {
+          const nestedName = propName(prop);
+          if (
+            (nestedName === "config" || nestedName === "generationConfig") &&
+            ts.isPropertyAssignment(prop) &&
+            ts.isObjectLiteralExpression(prop.initializer)
+          ) {
+            if (hasSpread(prop.initializer)) nestedSpread = true;
+            for (const inner of prop.initializer.properties) {
+              const innerName = propName(inner);
+              if (innerName) names.add(innerName);
+            }
+          }
+        }
         const limited = [...OUTPUT_LIMITS].some((k) => names.has(k));
-        if (!limited) {
+        if (!limited && !nestedSpread) {
           add("S2", node, `${name}() sets no output limit (maxOutputTokens, maxTokens or max_tokens)`);
         }
         if (names.has("tools")) {
@@ -316,9 +352,19 @@ function scanSource(rel: string, text: string): FileScan {
 function scanEnvFile(rel: string, text: string): Finding[] {
   const findings: Finding[] = [];
   text.split(/\r?\n/).forEach((line, i) => {
-    const m = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=/);
-    if (m && isPublicSecretName(m[1])) {
+    const m = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)$/);
+    if (!m) return;
+    if (isPublicSecretName(m[1])) {
       findings.push({ rule: "S1", file: rel, line: i + 1, message: `${m[1]} is readable by browser code because of the NEXT_PUBLIC_ prefix` });
+    }
+    const value = m[2].trim().replace(/^['"]|['"]$/g, "");
+    if (SECRET_LITERAL.test(value)) {
+      findings.push({
+        rule: "S1",
+        file: rel,
+        line: i + 1,
+        message: `${m[1]} holds a secret key written into an environment file`,
+      });
     }
   });
   return findings;
@@ -333,6 +379,12 @@ export interface StaticScanResult {
 
 export function scanBillRisk(root: string, ignoreFile = ".handoverignore"): StaticScanResult {
   const abs = path.resolve(root);
+  if (!fs.existsSync(abs)) {
+    throw new Error(`Scan folder does not exist: ${abs}`);
+  }
+  if (!fs.statSync(abs).isDirectory()) {
+    throw new Error(`Scan path is not a folder: ${abs}`);
+  }
   const ignore = loadIgnore(abs, ignoreFile);
   const files = listFiles(abs);
   const scans: FileScan[] = [];
@@ -365,12 +417,26 @@ export function scanBillRisk(root: string, ignoreFile = ".handoverignore"): Stat
     all.push(...s.findings);
     if (isRouteFile(s.rel) && s.modelCalls.length > 0 && !s.guardSeen && !middlewareGuardsApi) {
       const first = s.modelCalls[0];
-      all.push({
-        rule: "S3",
-        file: s.rel,
-        line: lineOf(s.sf, first),
-        message: `Route calls ${calleeName(first.expression)}() and no sign-in, session or rate-limit check was found in the route or in middleware`,
-      });
+      const line = lineOf(s.sf, first);
+      const lines = s.sf.getFullText().split(/\r?\n/);
+      const inline = (n: number): boolean => {
+        const here = lines[n - 1] ?? "";
+        const prev = lines[n - 2] ?? "";
+        const re = /handover-ignore(?:\s+(\S+))?/;
+        for (const l of [here, prev]) {
+          const m = l.match(re);
+          if (m && (!m[1] || m[1].split(",").includes("S3"))) return true;
+        }
+        return false;
+      };
+      if (!inline(line)) {
+        all.push({
+          rule: "S3",
+          file: s.rel,
+          line,
+          message: `Route calls ${calleeName(first.expression)}() and no sign-in, session or rate-limit check was found in the route or in middleware`,
+        });
+      }
     }
   }
 

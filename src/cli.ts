@@ -26,7 +26,9 @@ interface Args {
   positional: string[];
 }
 
-function parseArgs(argv: string[]): Args {
+const BOOLEAN_FLAGS = new Set(["help", "json", "no-pdf", "no-fail"]);
+
+export function parseArgs(argv: string[]): Args {
   const [command = "help", ...rest] = argv;
   const flags: Record<string, string | boolean> = {};
   const positional: string[] = [];
@@ -34,9 +36,10 @@ function parseArgs(argv: string[]): Args {
     const a = rest[i];
     if (a.startsWith("--")) {
       const eq = a.indexOf("=");
-      if (eq > 0) flags[a.slice(2, eq)] = a.slice(eq + 1);
-      else if (rest[i + 1] && !rest[i + 1].startsWith("--")) flags[a.slice(2)] = rest[++i];
-      else flags[a.slice(2)] = true;
+      const name = eq > 0 ? a.slice(2, eq) : a.slice(2);
+      if (eq > 0) flags[name] = a.slice(eq + 1);
+      else if (!BOOLEAN_FLAGS.has(name) && rest[i + 1] && !rest[i + 1].startsWith("--")) flags[name] = rest[++i];
+      else flags[name] = true;
     } else positional.push(a);
   }
   return { command, flags, positional };
@@ -166,13 +169,13 @@ export async function executeRun(opts: RunOptions): Promise<{ receipt: Receipt; 
   }
 }
 
-async function main(): Promise<number> {
-  const args = parseArgs(process.argv.slice(2));
+async function main(argv = process.argv.slice(2)): Promise<number> {
+  const args = parseArgs(argv);
   if (args.command === "help" || args.flags.help || args.command === "--help" || args.command === "-h") {
     console.log(HELP);
     return 0;
   }
-  if (args.command === "--version" || args.command === "version") {
+  if (args.command === "--version" || args.command === "-v" || args.command === "version") {
     console.log(version());
     return 0;
   }
@@ -234,13 +237,21 @@ async function main(): Promise<number> {
       console.error("verify needs the path to a handover-receipt.json file");
       return 2;
     }
-    const receipt = JSON.parse(fs.readFileSync(file, "utf8")) as Receipt;
+    let receipt: unknown;
+    try {
+      receipt = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`Could not read ${file} as JSON: ${message}`);
+      return 1;
+    }
     const v = verifyReceipt(receipt);
     if (v.valid) {
       console.log(`Stamp matches. SHA-256 ${v.actual}`);
       return 0;
     }
-    console.log(`Stamp does not match. Recorded ${v.expected}, recomputed ${v.actual}`);
+    if (v.reason) console.log(v.reason);
+    else console.log(`Stamp does not match. Recorded ${v.expected}, recomputed ${v.actual}`);
     return 1;
   }
 
@@ -249,15 +260,28 @@ async function main(): Promise<number> {
   return 2;
 }
 
-const entry = process.argv[1] ? path.resolve(process.argv[1]) : "";
-const invokedDirectly = entry === fileURLToPath(import.meta.url) || /(?:^|\/)ai-handover-proof(?:\.js)?$/.test(entry);
-if (invokedDirectly || process.env.AI_HANDOVER_PROOF_CLI === "1") {
-  main()
-    .then((code) => {
-      process.exitCode = code;
-    })
-    .catch((err) => {
-      console.error(err instanceof Error ? err.message : String(err));
-      process.exitCode = 2;
-    });
+export async function runCli(argv = process.argv.slice(2)): Promise<number> {
+  try {
+    const code = await main(argv);
+    process.exitCode = code;
+    return code;
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exitCode = 2;
+    return 2;
+  }
+}
+
+function invokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (invokedDirectly()) {
+  void runCli();
 }

@@ -83,7 +83,7 @@ The NIST AI RMF organises AI risk work under four functions: Govern, Map, Measur
 
 ### 5.3 OWASP
 
-The OWASP Top 10 for LLM Applications 2026 includes LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency and LLM06 Unbounded Consumption. The OWASP Top 10 for Agentic Applications 2026 includes ASI02 Tool Misuse and ASI03 Identity and Privilege Abuse.
+The OWASP Top 10 for LLM Applications 2026 includes LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency and LLM06 Unbounded Consumption. The OWASP Top 10 for Agentic Applications 2026 includes ASI02 Tool Misuse and Exploitation and ASI03 Identity and Privilege Abuse.
 
 | Check | Control area | Related guidance |
 | --- | --- | --- |

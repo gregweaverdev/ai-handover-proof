@@ -36,12 +36,14 @@
     "signup": "/signup",
     "signupApi": "/api/signup",
     "recordPage": "/notes/{id}",
-    "recordApi": "/api/notes/{id}"
+    "recordApi": "/api/notes/{id}",
+    "workspaceApi": "/api/workspace"
   },
   "record": {
     "id": "note-a1",
     "ownerMarker": "ALICE-PRIVATE-NOTE-7Q2",
-    "editMarker": "CHANGED-BY-USER-B"
+    "editMarker": "CHANGED-BY-USER-B",
+    "extraMarkers": ["BOB-PRIVATE-NOTE-4K8"]
   },
   "signup": {
     "inviteOnly": true

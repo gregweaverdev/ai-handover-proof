@@ -59,8 +59,16 @@ export interface HandoverConfig {
     signupApi: string;
     recordPage: string;
     recordApi: string;
+    /** Optional JSON endpoint that lists private workspace data. Probed by B2 only when set. */
+    workspaceApi?: string;
   };
-  record: { id?: string; ownerMarker: string; editMarker: string };
+  record: {
+    id?: string;
+    ownerMarker: string;
+    editMarker: string;
+    /** Other private strings that must never appear to the wrong role, such as a second user's note text. */
+    extraMarkers?: string[];
+  };
   signup: { inviteOnly: boolean };
   staticScan: { enabled: boolean; dir: string; ignoreFile?: string };
 }

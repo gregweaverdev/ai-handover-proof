@@ -32,12 +32,14 @@
     "signup": "/signup",
     "signupApi": "/api/signup",
     "recordPage": "/notes/{id}",
-    "recordApi": "/api/notes/{id}"
+    "recordApi": "/api/notes/{id}",
+    "workspaceApi": "/api/workspace"
   },
   "record": {
     "id": "replace-with-user-a-test-record-id",
     "ownerMarker": "text that appears only in User A's record",
-    "editMarker": "CHANGED-BY-HANDOVER-CHECK"
+    "editMarker": "CHANGED-BY-HANDOVER-CHECK",
+    "extraMarkers": []
   },
   "signup": {
     "inviteOnly": true

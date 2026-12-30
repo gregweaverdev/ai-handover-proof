@@ -6,7 +6,8 @@
     "test": "npm run build && node --test 'dist/test/*.test.js'",
     "build": "tsc -p tsconfig.json",
     "demo:faulty": "npm run build && node bin/ai-handover-proof.js demo --mode=faulty --out samples/faulty --no-fail",
-    "demo:hardened": "npm run build && node bin/ai-handover-proof.js demo --mode=hardened --out samples/hardened --no-fail"
+    "demo:hardened": "npm run build && node bin/ai-handover-proof.js demo --mode=hardened --out samples/hardened --no-fail",
+    "prepack": "npm run build"
   },
   "keywords": [
     "cli",
@@ -31,5 +32,15 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "files": [
+    "bin",
+    "dist/src",
+    "demo-app",
+    "handover.config.json",
+    "handover.config.example.json",
+    "GOVERNANCE_STANDARD.md",
+    "README.md",
+    "LICENSE"
+  ]
 }

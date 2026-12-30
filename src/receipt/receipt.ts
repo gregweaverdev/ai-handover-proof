@@ -34,7 +34,7 @@ export const DISCLAIMER =
 
 /** JSON with object keys sorted at every level, so the same content always hashes the same way. */
 export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (Array.isArray(value)) return "[" + value.map((item) => (item === undefined ? "null" : canonicalJson(item))).join(",") + "]";
   if (value && typeof value === "object") {
     const obj = value as Record<string, unknown>;
     const keys = Object.keys(obj).filter((k) => obj[k] !== undefined).sort();
@@ -75,10 +75,29 @@ export function buildReceipt(input: ReceiptInput): Receipt {
   };
 }
 
-export function verifyReceipt(receipt: Receipt): { valid: boolean; expected: string; actual: string } {
-  const { integrity, ...payload } = receipt;
+export function verifyReceipt(receipt: unknown): { valid: boolean; expected: string; actual: string; reason?: string } {
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) {
+    return { valid: false, expected: "", actual: "", reason: "The receipt is not a JSON object" };
+  }
+  const record = receipt as Record<string, unknown>;
+  if (record.schema !== "ai-handover-proof/receipt/1") {
+    return { valid: false, expected: "", actual: "", reason: "The receipt schema is not ai-handover-proof/receipt/1" };
+  }
+  const integrity = record.integrity;
+  if (!integrity || typeof integrity !== "object" || Array.isArray(integrity)) {
+    return { valid: false, expected: "", actual: "", reason: "The receipt has no integrity stamp" };
+  }
+  const stamp = integrity as Record<string, unknown>;
+  const expected = typeof stamp.hash === "string" ? stamp.hash : "";
+  if (stamp.algorithm !== "SHA-256") {
+    return { valid: false, expected, actual: "", reason: "The integrity algorithm is not SHA-256" };
+  }
+  if (!/^[0-9a-f]{64}$/.test(expected)) {
+    return { valid: false, expected, actual: "", reason: "The integrity hash is not a 64-character SHA-256 hex digest" };
+  }
+  const { integrity: _integrity, ...payload } = record;
   const actual = sha256(canonicalJson(payload));
-  return { valid: actual === integrity?.hash, expected: integrity?.hash ?? "", actual };
+  return { valid: actual === expected, expected, actual };
 }
 
 function esc(s: string): string {
@@ -191,7 +210,7 @@ export function renderHtml(r: Receipt): string {
     <h1>Proof Handover Receipt</h1>
     <div class="brand">Greg Weaver<br>gregweaver.dev<br>AI Pre-Launch Governance Standard v1.0</div>
   </header>
-  <div class="banner ${overallClass}">${esc(overall)}. ${r.summary.passed} passed, ${r.summary.failed} failed${r.summary.skipped ? ", " + r.summary.skipped + " skipped" : ""}.</div>
+  <div class="banner ${overallClass}">${esc(overall)}. ${r.summary.passed} passed, ${r.summary.failed} failed${r.summary.skipped ? ", " + r.summary.skipped + " skipped" : ""}${r.summary.errors ? ", " + r.summary.errors + (r.summary.errors === 1 ? " error" : " errors") : ""}.</div>
   <table class="meta"><tbody>
     ${meta.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("\n")}
   </tbody></table>
@@ -206,7 +225,7 @@ export function renderHtml(r: Receipt): string {
 <div class="sheet page2">
   <header class="top">
     <h1>Proof Handover Receipt</h1>
-    <div class="brand">${esc(r.project)}<br>Page 2 of 2</div>
+    <div class="brand">${esc(r.project)}</div>
   </header>
   <h2>AI bill-risk source checks</h2>
   <p class="muted">A static reading of the TypeScript and JavaScript source${r.filesScanned !== undefined ? " (" + r.filesScanned + " files)" : ""}. No model is called.${r.ignoredFindings ? " " + r.ignoredFindings + " findings were set aside by the ignore file." : ""}</p>
