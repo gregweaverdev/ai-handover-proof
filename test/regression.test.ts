@@ -101,13 +101,28 @@ test("S1 does not flag benign NEXT_PUBLIC_OPENAI_MODEL", () => {
   assert.equal(findings(dir, "S1").status, "pass");
 });
 
-test("S1 flags a secret literal stored in an env file under any variable name", () => {
+test("S1 flags a secret literal stored under a generic NEXT_PUBLIC_ variable", () => {
   const dir = tempProject({
-    ".env": "PAYMENT_SECRET=sk_live_abcdefghijklmnop\n",
+    ".env": "NEXT_PUBLIC_CUSTOM_VAR=sk_live_abcdefghijklmnop\n",
   });
   const s1 = findings(dir, "S1");
   assert.equal(s1.status, "fail");
-  assert.match(s1.findings![0].message, /PAYMENT_SECRET/);
+  assert.equal(s1.findings!.length, 1);
+  assert.equal(s1.findings![0].line, 1);
+  assert.match(s1.findings![0].message, /NEXT_PUBLIC_CUSTOM_VAR/);
+});
+
+test("S1 does not flag server-only secrets in .env.local as browser-exposed", () => {
+  const dir = tempProject({
+    ".env.local": [
+      "OPENAI_API_KEY=sk-proj-abcdefghijklmnop",
+      "STRIPE_SECRET_KEY=sk_live_abcdefghijklmnop",
+      "",
+    ].join("\n"),
+  });
+  const s1 = findings(dir, "S1");
+  assert.equal(s1.status, "pass");
+  assert.equal(s1.findings?.length ?? 0, 0);
 });
 
 test("an inline handover-ignore S3 comment sets aside an unguarded route", () => {

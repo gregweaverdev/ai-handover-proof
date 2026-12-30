@@ -358,7 +358,7 @@ function scanEnvFile(rel: string, text: string): Finding[] {
       findings.push({ rule: "S1", file: rel, line: i + 1, message: `${m[1]} is readable by browser code because of the NEXT_PUBLIC_ prefix` });
     }
     const value = m[2].trim().replace(/^['"]|['"]$/g, "");
-    if (SECRET_LITERAL.test(value)) {
+    if (m[1].startsWith("NEXT_PUBLIC_") && SECRET_LITERAL.test(value)) {
       findings.push({
         rule: "S1",
         file: rel,

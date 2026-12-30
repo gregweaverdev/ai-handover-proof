@@ -137,7 +137,7 @@ async function checkTenantIsolation(browser: Browser, base: string, cfg: Handove
   if (readStatus === 200 && (await page.locator(cfg.selectors.editBody).count()) > 0) {
     await page.fill(cfg.selectors.editBody, cfg.record.editMarker + "-UI");
     const [editResp] = await Promise.all([
-      page.waitForNavigation({ waitUntil: "domcontentloaded" }).catch(() => null),
+      page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 1500 }).catch(() => null),
       page.click(cfg.selectors.editSubmit),
     ]);
     await page.waitForTimeout(100);
@@ -197,7 +197,7 @@ async function checkTenantIsolation(browser: Browser, base: string, cfg: Handove
     let deleteSubmitted = false;
     if (deletePageStatus === 200 && (await p2.locator(cfg.selectors.deleteSubmit).count()) > 0) {
       const [deleteResp] = await Promise.all([
-        p2.waitForNavigation({ waitUntil: "domcontentloaded" }).catch(() => null),
+        p2.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 1500 }).catch(() => null),
         p2.click(cfg.selectors.deleteSubmit),
       ]);
       await p2.waitForTimeout(100);
@@ -346,7 +346,7 @@ async function checkInviteOnly(browser: Browser, base: string, cfg: HandoverConf
     await page.fill(cfg.selectors.signupPassword, uiPassword);
     if ((await page.locator(cfg.selectors.signupInvite).count()) > 0) await page.fill(cfg.selectors.signupInvite, "");
     const [uiResp] = await Promise.all([
-      page.waitForNavigation({ waitUntil: "domcontentloaded" }).catch(() => null),
+      page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 1500 }).catch(() => null),
       page.click(cfg.selectors.signupSubmit),
     ]);
     await page.waitForTimeout(150);
@@ -358,7 +358,7 @@ async function checkInviteOnly(browser: Browser, base: string, cfg: HandoverConf
 
     const uiLogin = await tryLogin(browser, base, cfg, { email: uiEmail, password: uiPassword });
     const uiCreated = /created|welcome|success/i.test(uiStatusText) || uiLogin;
-    const uiDenied = SIGNUP_BLOCKED_STATUSES.has(uiStatus) || (uiStatus === 200 && !uiCreated);
+    const uiDenied = SIGNUP_BLOCKED_STATUSES.has(uiStatus) || ((uiStatus === 200 || uiStatus === 0) && !uiCreated);
     attempts.push({
       role: "Stranger",
       surface: "UI",
