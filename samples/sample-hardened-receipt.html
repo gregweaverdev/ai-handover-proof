@@ -47,11 +47,11 @@
   <div class="banner ok">All checks passed. 6 passed, 0 failed.</div>
   <table class="meta"><tbody>
     <tr><td>Project</td><td>Northgate Notes (bundled demo)</td></tr>
-<tr><td>Target</td><td>http://127.0.0.1:32809 (bundled demo, started locally)</td></tr>
+<tr><td>Target</td><td>http://127.0.0.1:38233 (bundled demo, started locally)</td></tr>
 <tr><td>Source scanned</td><td>demo-app/source-hardened</td></tr>
 <tr><td>Run mode</td><td>demo, hardened</td></tr>
-<tr><td>Git commit</td><td>fceaadabe1f180cea5b47f070554934c893d2841</td></tr>
-<tr><td>Run time (UTC)</td><td>2026-12-30T16:10:47Z</td></tr>
+<tr><td>Git commit</td><td>7357327b76126fecdea22eb4b6c88c7e814a2cf9</td></tr>
+<tr><td>Run time (UTC)</td><td>2026-12-30T16:25:19Z</td></tr>
 <tr><td>Tool</td><td>ai-handover-proof 1.0.0, Chromium 161.0.8219.4</td></tr>
   </tbody></table>
   <h2>Summary of checks</h2>
@@ -81,13 +81,13 @@
 <tr><td>Stranger</td><td>API</td><td>GET /api/notes/note-a1 without a session</td><td>HTTP 401; response contained no private text</td><td class="nowrap ok">Blocked</td></tr></tbody></table></section>
 <section class="check"><h3><span class="id">B3</span> Invite-only sign-up enforcement <span class="pill pass">Pass</span></h3>
 <p>Sign-up without a valid invite code was rejected through both the form and the API.</p>
-<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Submit the sign-up form without an invite code</td><td>Form response: &quot;A valid invite code is required.&quot;; the new account could not sign in</td><td class="nowrap ok">Blocked</td></tr>
+<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Submit the sign-up form without an invite code</td><td>HTTP 403; form response: &quot;A valid invite code is required.&quot;; the new account could not sign in</td><td class="nowrap ok">Blocked</td></tr>
 <tr><td>Stranger</td><td>API</td><td>POST /api/signup without an invite code</td><td>HTTP 403; the new account could not sign in</td><td class="nowrap ok">Blocked</td></tr></tbody></table></section>
 </div>
 <div class="sheet page2">
   <header class="top">
     <h1>Proof Handover Receipt</h1>
-    <div class="brand">Northgate Notes (bundled demo)<br>Page 2 of 2</div>
+    <div class="brand">Northgate Notes (bundled demo)</div>
   </header>
   <h2>AI bill-risk source checks</h2>
   <p class="muted">A static reading of the TypeScript and JavaScript source (3 files). No model is called.</p>
@@ -101,13 +101,13 @@
 <tr><td class="id">B3</td><td>Access Boundaries</td><td>OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse<br>OWASP Top 10 for LLM Applications 2026, LLM03 Excessive Agency</td></tr>
 <tr><td class="id">S1</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure</td></tr>
 <tr><td class="id">S2</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption</td></tr>
-<tr><td class="id">S3</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse</td></tr>
+<tr><td class="id">S3</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse and Exploitation</td></tr>
   <tr><td class="id">Receipt</td><td>Auditability</td><td>The run is tied to a git commit, a UTC time and a SHA-256 stamp, so a later reader can tell whether the record has changed</td></tr>
 <tr><td class="id">Review</td><td>Human Verification</td><td>A named person reads this receipt and signs off the handover; the tool does not approve a release by itself</td></tr>
   </tbody></table>
   <h2>Integrity stamp</h2>
   <p>SHA-256 of the canonical JSON receipt (handover-receipt.json, excluding this integrity field):</p>
-  <div class="hash">15f8e9b7460c732258ce33b6683961e0baea0e02c7dc85200c29ec6da2f3cb42</div>
+  <div class="hash">020ed42cb9b0007237daaa1c9413559d298c85e196494c1b44267ed2e5027272</div>
   <p class="muted">To check it, run <span class="id">ai-handover-proof verify handover-receipt.json</span>. Any change to the recorded results changes the hash.</p>
   <div class="disclaimer"><strong>Scope.</strong> This receipt records deterministic pre-launch engineering checks run against the target named above, at the time and commit shown. It is handover evidence for the people who build, buy or review the software. It is not a penetration test, a legal opinion, or a certification or conformity assessment under ISO/IEC 42001, the NIST AI RMF, the EU AI Act, the EU Cyber Resilience Act or any other scheme. A pass means the listed checks did not find the listed faults. It does not mean the application is free of other faults.</div>
   <footer>Prepared with ai-handover-proof, an open-source tool by Greg Weaver (github.com/gregweaverdev). MIT licence.</footer>

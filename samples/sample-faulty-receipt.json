@@ -1,12 +1,12 @@
 {
   "project": "Northgate Notes (bundled demo)",
   "mode": "demo, faulty",
-  "targetUrl": "http://127.0.0.1:39849 (bundled demo, started locally)",
+  "targetUrl": "http://127.0.0.1:44505 (bundled demo, started locally)",
   "sourceDir": "demo-app/source-faulty",
-  "commit": "fceaadabe1f180cea5b47f070554934c893d2841",
+  "commit": "7357327b76126fecdea22eb4b6c88c7e814a2cf9",
   "branch": "main",
   "dirty": false,
-  "timestampUtc": "2026-12-30T16:10:44Z",
+  "timestampUtc": "2026-12-30T16:25:16Z",
   "toolVersion": "1.0.0",
   "browser": "161.0.8219.4",
   "filesScanned": 3,
@@ -126,7 +126,7 @@
           "role": "Stranger",
           "surface": "UI",
           "action": "Submit the sign-up form without an invite code",
-          "outcome": "Form response: \"Account created. You can now sign in.\"; the new account could sign in",
+          "outcome": "HTTP 201; form response: \"Account created. You can now sign in.\"; the new account could sign in",
           "blocked": false
         },
         {
@@ -160,7 +160,7 @@
           "rule": "S1",
           "file": "app/assistant/page.tsx",
           "line": 7,
-          "message": "Client component creates OpenAI without passing a key, so it falls back to an environment variable; model calls from the browser expose the key or let anyone spend it"
+          "message": "Client component creates OpenAI using NEXT_PUBLIC_OPENAI_API_KEY, which Next.js exposes to the browser; model calls from the browser expose the key or let anyone spend it"
         },
         {
           "rule": "S1",
@@ -204,7 +204,7 @@
       "controlArea": "Spend Guards",
       "mappings": [
         "OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption",
-        "OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse"
+        "OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse and Exploitation"
       ],
       "findings": [
         {
@@ -230,6 +230,6 @@
   "integrity": {
     "algorithm": "SHA-256",
     "canonicalisation": "UTF-8 JSON with object keys sorted at every level, excluding the integrity field",
-    "hash": "dba76cc6a0bb3fef314969da2a851f8a48829d76994c9a8c6b7df7422271b041"
+    "hash": "a6f8a113a0ca2d13691bf2102655285114e60832c4abb4b8600468ed10e1136f"
   }
 }

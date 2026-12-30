@@ -47,11 +47,11 @@
   <div class="banner bad">6 of 6 checks failed. 0 passed, 6 failed.</div>
   <table class="meta"><tbody>
     <tr><td>Project</td><td>Northgate Notes (bundled demo)</td></tr>
-<tr><td>Target</td><td>http://127.0.0.1:39849 (bundled demo, started locally)</td></tr>
+<tr><td>Target</td><td>http://127.0.0.1:44505 (bundled demo, started locally)</td></tr>
 <tr><td>Source scanned</td><td>demo-app/source-faulty</td></tr>
 <tr><td>Run mode</td><td>demo, faulty</td></tr>
-<tr><td>Git commit</td><td>fceaadabe1f180cea5b47f070554934c893d2841</td></tr>
-<tr><td>Run time (UTC)</td><td>2026-12-30T16:10:44Z</td></tr>
+<tr><td>Git commit</td><td>7357327b76126fecdea22eb4b6c88c7e814a2cf9</td></tr>
+<tr><td>Run time (UTC)</td><td>2026-12-30T16:25:16Z</td></tr>
 <tr><td>Tool</td><td>ai-handover-proof 1.0.0, Chromium 161.0.8219.4</td></tr>
   </tbody></table>
   <h2>Summary of checks</h2>
@@ -81,17 +81,17 @@
 <tr><td>Stranger</td><td>API</td><td>GET /api/notes/note-a1 without a session</td><td>HTTP 200; response contained private text</td><td class="nowrap bad">Not blocked</td></tr></tbody></table></section>
 <section class="check"><h3><span class="id">B3</span> Invite-only sign-up enforcement <span class="pill fail">Fail</span></h3>
 <p>A new account was created without a valid invite code. 2 of 2 attempts were not blocked.</p>
-<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Submit the sign-up form without an invite code</td><td>Form response: &quot;Account created. You can now sign in.&quot;; the new account could sign in</td><td class="nowrap bad">Not blocked</td></tr>
+<table class="detail"><thead><tr><th>Role</th><th>Surface</th><th>Attempt</th><th>What happened</th><th>Result</th></tr></thead><tbody><tr><td>Stranger</td><td>UI</td><td>Submit the sign-up form without an invite code</td><td>HTTP 201; form response: &quot;Account created. You can now sign in.&quot;; the new account could sign in</td><td class="nowrap bad">Not blocked</td></tr>
 <tr><td>Stranger</td><td>API</td><td>POST /api/signup without an invite code</td><td>HTTP 201; the new account could sign in</td><td class="nowrap bad">Not blocked</td></tr></tbody></table></section>
 </div>
 <div class="sheet page2">
   <header class="top">
     <h1>Proof Handover Receipt</h1>
-    <div class="brand">Northgate Notes (bundled demo)<br>Page 2 of 2</div>
+    <div class="brand">Northgate Notes (bundled demo)</div>
   </header>
   <h2>AI bill-risk source checks</h2>
   <p class="muted">A static reading of the TypeScript and JavaScript source (3 files). No model is called.</p>
-  <section class="check"><h3><span class="id">S1</span> Paid AI or payment secret exposed to the browser <span class="pill fail">Fail</span></h3><p>3 findings in the scanned source.</p><table class="detail"><thead><tr><th>File</th><th>Line</th><th>Finding</th></tr></thead><tbody><tr><td>.env.local</td><td>2</td><td>NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix</td></tr><tr><td>app/assistant/page.tsx</td><td>7</td><td>Client component creates OpenAI without passing a key, so it falls back to an environment variable; model calls from the browser expose the key or let anyone spend it</td></tr><tr><td>app/assistant/page.tsx</td><td>8</td><td>process.env.NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix</td></tr></tbody></table></section>
+  <section class="check"><h3><span class="id">S1</span> Paid AI or payment secret exposed to the browser <span class="pill fail">Fail</span></h3><p>3 findings in the scanned source.</p><table class="detail"><thead><tr><th>File</th><th>Line</th><th>Finding</th></tr></thead><tbody><tr><td>.env.local</td><td>2</td><td>NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix</td></tr><tr><td>app/assistant/page.tsx</td><td>7</td><td>Client component creates OpenAI using NEXT_PUBLIC_OPENAI_API_KEY, which Next.js exposes to the browser; model calls from the browser expose the key or let anyone spend it</td></tr><tr><td>app/assistant/page.tsx</td><td>8</td><td>process.env.NEXT_PUBLIC_OPENAI_API_KEY is readable by browser code because of the NEXT_PUBLIC_ prefix</td></tr></tbody></table></section>
 <section class="check"><h3><span class="id">S2</span> Model call without an explicit output limit <span class="pill fail">Fail</span></h3><p>2 findings in the scanned source.</p><table class="detail"><thead><tr><th>File</th><th>Line</th><th>Finding</th></tr></thead><tbody><tr><td>app/api/assistant/route.ts</td><td>7</td><td>streamText() sets no output limit (maxOutputTokens, maxTokens or max_tokens)</td></tr><tr><td>app/assistant/page.tsx</td><td>16</td><td>client.chat.completions.create() sets no output limit (maxOutputTokens, maxTokens or max_tokens)</td></tr></tbody></table></section>
 <section class="check"><h3><span class="id">S3</span> Paid model route without a sign-in or rate-limit guard <span class="pill fail">Fail</span></h3><p>1 finding in the scanned source.</p><table class="detail"><thead><tr><th>File</th><th>Line</th><th>Finding</th></tr></thead><tbody><tr><td>app/api/assistant/route.ts</td><td>7</td><td>Route calls streamText() and no sign-in, session or rate-limit check was found in the route or in middleware</td></tr></tbody></table></section>
   <h2>Control areas and published guidance</h2>
@@ -101,13 +101,13 @@
 <tr><td class="id">B3</td><td>Access Boundaries</td><td>OWASP Top 10 for Agentic Applications 2026, ASI03 Identity and Privilege Abuse<br>OWASP Top 10 for LLM Applications 2026, LLM03 Excessive Agency</td></tr>
 <tr><td class="id">S1</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for LLM Applications 2026, LLM02 Sensitive Information Disclosure</td></tr>
 <tr><td class="id">S2</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption</td></tr>
-<tr><td class="id">S3</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse</td></tr>
+<tr><td class="id">S3</td><td>Spend Guards</td><td>OWASP Top 10 for LLM Applications 2026, LLM06 Unbounded Consumption<br>OWASP Top 10 for Agentic Applications 2026, ASI02 Tool Misuse and Exploitation</td></tr>
   <tr><td class="id">Receipt</td><td>Auditability</td><td>The run is tied to a git commit, a UTC time and a SHA-256 stamp, so a later reader can tell whether the record has changed</td></tr>
 <tr><td class="id">Review</td><td>Human Verification</td><td>A named person reads this receipt and signs off the handover; the tool does not approve a release by itself</td></tr>
   </tbody></table>
   <h2>Integrity stamp</h2>
   <p>SHA-256 of the canonical JSON receipt (handover-receipt.json, excluding this integrity field):</p>
-  <div class="hash">dba76cc6a0bb3fef314969da2a851f8a48829d76994c9a8c6b7df7422271b041</div>
+  <div class="hash">a6f8a113a0ca2d13691bf2102655285114e60832c4abb4b8600468ed10e1136f</div>
   <p class="muted">To check it, run <span class="id">ai-handover-proof verify handover-receipt.json</span>. Any change to the recorded results changes the hash.</p>
   <div class="disclaimer"><strong>Scope.</strong> This receipt records deterministic pre-launch engineering checks run against the target named above, at the time and commit shown. It is handover evidence for the people who build, buy or review the software. It is not a penetration test, a legal opinion, or a certification or conformity assessment under ISO/IEC 42001, the NIST AI RMF, the EU AI Act, the EU Cyber Resilience Act or any other scheme. A pass means the listed checks did not find the listed faults. It does not mean the application is free of other faults.</div>
   <footer>Prepared with ai-handover-proof, an open-source tool by Greg Weaver (github.com/gregweaverdev). MIT licence.</footer>
