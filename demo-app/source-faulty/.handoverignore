@@ -1,0 +1,2 @@
+# Paths or rules to leave out of the bill-risk scan.
+# One pattern per line. Prefix with S1:, S2: or S3: to ignore one rule only.

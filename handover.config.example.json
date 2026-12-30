@@ -1,0 +1,50 @@
+{
+  "project": "My staging app",
+  "target": {
+    "baseUrl": "https://staging.example.com"
+  },
+  "accounts": {
+    "userA": {
+      "email": "user-a@example.com",
+      "password": "replace-me"
+    },
+    "userB": {
+      "email": "user-b@example.com",
+      "password": "replace-me"
+    }
+  },
+  "selectors": {
+    "loginEmail": "input[name=email]",
+    "loginPassword": "input[name=password]",
+    "loginSubmit": "button[type=submit]",
+    "signupEmail": "input[name=email]",
+    "signupPassword": "input[name=password]",
+    "signupInvite": "input[name=invite]",
+    "signupSubmit": "button[type=submit]",
+    "signupResult": "[data-signup-result]",
+    "editBody": "textarea[name=body]",
+    "editSubmit": "button[name=save]",
+    "deleteSubmit": "button[name=delete]"
+  },
+  "paths": {
+    "login": "/login",
+    "workspace": "/workspace",
+    "signup": "/signup",
+    "signupApi": "/api/signup",
+    "recordPage": "/notes/{id}",
+    "recordApi": "/api/notes/{id}"
+  },
+  "record": {
+    "id": "replace-with-user-a-test-record-id",
+    "ownerMarker": "text that appears only in User A's record",
+    "editMarker": "CHANGED-BY-HANDOVER-CHECK"
+  },
+  "signup": {
+    "inviteOnly": true
+  },
+  "staticScan": {
+    "enabled": true,
+    "dir": ".",
+    "ignoreFile": ".handoverignore"
+  }
+}

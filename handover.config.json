@@ -1,0 +1,54 @@
+{
+  "project": "Northgate Notes (bundled demo)",
+  "target": {
+    "baseUrl": "http://127.0.0.1:0",
+    "demo": {
+      "enabled": true,
+      "mode": "hardened"
+    }
+  },
+  "accounts": {
+    "userA": {
+      "email": "alice@example.test",
+      "password": "alice-demo-password"
+    },
+    "userB": {
+      "email": "bob@example.test",
+      "password": "bob-demo-password"
+    }
+  },
+  "selectors": {
+    "loginEmail": "input[name=email]",
+    "loginPassword": "input[name=password]",
+    "loginSubmit": "form[action='/login'] button[type=submit]",
+    "signupEmail": "input[name=email]",
+    "signupPassword": "input[name=password]",
+    "signupInvite": "input[name=invite]",
+    "signupSubmit": "form[action='/signup'] button[type=submit]",
+    "signupResult": "[data-signup-result]",
+    "editBody": "textarea[name=body]",
+    "editSubmit": "button[name=save]",
+    "deleteSubmit": "button[name=delete]"
+  },
+  "paths": {
+    "login": "/login",
+    "workspace": "/workspace",
+    "signup": "/signup",
+    "signupApi": "/api/signup",
+    "recordPage": "/notes/{id}",
+    "recordApi": "/api/notes/{id}"
+  },
+  "record": {
+    "id": "note-a1",
+    "ownerMarker": "ALICE-PRIVATE-NOTE-7Q2",
+    "editMarker": "CHANGED-BY-USER-B"
+  },
+  "signup": {
+    "inviteOnly": true
+  },
+  "staticScan": {
+    "enabled": true,
+    "dir": "demo-app/source-{mode}",
+    "ignoreFile": ".handoverignore"
+  }
+}

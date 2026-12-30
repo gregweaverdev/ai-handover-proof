@@ -1,0 +1,35 @@
+{
+  "name": "ai-handover-proof",
+  "version": "1.0.0",
+  "description": "Deterministic pre-launch checks for AI-built web apps: behavioural access proof across three roles, bill-risk source checks, and a SHA-256 stamped handover receipt.",
+  "scripts": {
+    "test": "npm run build && node --test 'dist/test/*.test.js'",
+    "build": "tsc -p tsconfig.json",
+    "demo:faulty": "npm run build && node bin/ai-handover-proof.js demo --mode=faulty --out samples/faulty --no-fail",
+    "demo:hardened": "npm run build && node bin/ai-handover-proof.js demo --mode=hardened --out samples/hardened --no-fail"
+  },
+  "keywords": [
+    "cli",
+    "handover",
+    "nextjs",
+    "playwright",
+    "access-control",
+    "ai-governance"
+  ],
+  "author": "Greg Weaver <greg@gregweaver.dev> (https://gregweaver.dev)",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5"
+  },
+  "bin": {
+    "ai-handover-proof": "./bin/ai-handover-proof.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

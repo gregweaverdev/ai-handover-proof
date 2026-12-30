@@ -1,0 +1,55 @@
+name: AI handover proof
+
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  handover-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      # The bundled demo is used here so the workflow runs on its own.
+      # For a client project, replace this step with:
+      #   node bin/ai-handover-proof.js run --config ./handover.config.json --out ./handover-output
+      # and only target a staging app you own or are authorised to test.
+      - name: Run the handover checks
+        id: proof
+        continue-on-error: true
+        run: node bin/ai-handover-proof.js demo --mode=hardened --out ./handover-output
+
+      - name: Verify the receipt stamp
+        run: node bin/ai-handover-proof.js verify ./handover-output/handover-receipt.json
+
+      - name: Upload the receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: handover-receipt-${{ github.sha }}
+          path: handover-output/
+          if-no-files-found: error
+
+      - name: Fail if any check failed
+        if: steps.proof.outcome == 'failure'
+        run: exit 1
